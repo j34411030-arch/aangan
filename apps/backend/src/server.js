@@ -1,11 +1,10 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
-const { clerkMiddleware } = require('@clerk/express');
+const { clerkMiddleware, getAuth } = require('@clerk/express');
 const { PrismaClient } = require('@prisma/client');
 const cloudinary = require('cloudinary').v2;
 const multer = require('multer');
-const streamifier = require('streamifier');
 
 const app = express();
 const prisma = new PrismaClient();
@@ -14,10 +13,8 @@ const PORT = process.env.PORT || 3001;
 // Middleware
 app.use(cors());
 app.use(express.json());
-app.use(clerkMiddleware({
-  publishableKey: process.env.CLERK_PUBLISHABLE_KEY,
-  secretKey: process.env.CLERK_SECRET_KEY,
-}));
+// clerkMiddleware() automatically reads CLERK_SECRET_KEY from your Railway environment variables
+app.use(clerkMiddleware()); 
 
 // Cloudinary Config
 cloudinary.config({
@@ -47,18 +44,19 @@ app.get('/api/homestays', async (req, res) => {
 // 2. Create a Homestay Listing (Protected)
 app.post('/api/homestays', async (req, res) => {
   try {
-    const auth = req.auth;
-    if (!auth.userId) return res.status(401).json({ error: 'Unauthorized' });
+    // Replaced req.auth with getAuth(req)
+    const { userId } = getAuth(req);
+    if (!userId) return res.status(401).json({ error: 'Unauthorized' });
 
     const { title, description, location, pricePerNight, capacity, amenities } = req.body;
     
     // Find or Create User in DB based on Clerk ID
-    let user = await prisma.user.findUnique({ where: { clerkId: auth.userId } });
+    let user = await prisma.user.findUnique({ where: { clerkId: userId } });
     if (!user) {
       user = await prisma.user.create({
         data: {
-          clerkId: auth.userId,
-          email: auth.sessionClaims?.email || 'unknown',
+          clerkId: userId,
+          email: `user_${userId.substring(0, 8)}@aangan.local`, // Fallback email
           role: 'HOST'
         }
       });
@@ -66,8 +64,12 @@ app.post('/api/homestays', async (req, res) => {
 
     const homestay = await prisma.homestay.create({
       data: {
-        title, description, location, pricePerNight: parseInt(pricePerNight), 
-        capacity: parseInt(capacity), amenities: JSON.parse(amenities || '[]'),
+        title, 
+        description, 
+        location, 
+        pricePerNight: parseInt(pricePerNight), 
+        capacity: parseInt(capacity), 
+        amenities: JSON.parse(amenities || '[]'),
         hostId: user.id
       }
     });
@@ -95,7 +97,6 @@ app.post('/api/upload', upload.single('file'), async (req, res) => {
 
 // 4. Admin: Get all listings for approval
 app.get('/api/admin/listings', async (req, res) => {
-  // In a real app, check if req.auth.userId is an ADMIN in your DB
   const listings = await prisma.homestay.findMany();
   res.json(listings);
 });
