@@ -3,7 +3,6 @@ import { prisma } from '@/lib/prisma';
 
 export async function GET() {
   try {
-    // Optional: Add admin check here using getAuth(request)
     const listings = await prisma.homestay.findMany({
       include: { host: true }
     });

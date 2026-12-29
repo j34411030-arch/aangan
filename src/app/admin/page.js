@@ -9,7 +9,6 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     if (isLoaded && user) {
-      // Using relative URL since frontend and backend are now one service
       axios.get('/api/admin/listings')
         .then(res => setListings(res.data))
         .catch(err => console.error(err));

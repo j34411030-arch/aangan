@@ -11,12 +11,12 @@
     "db:studio": "prisma studio"
   },
   "dependencies": {
-    "@clerk/nextjs": "^4.29.3",
+    "@clerk/nextjs": "^4.31.8",
     "@prisma/client": "^5.7.0",
     "axios": "^1.6.2",
     "cloudinary": "^1.41.0",
     "lucide-react": "^0.294.0",
-    "next": "14.0.4",
+    "next": "^14.2.35",
     "react": "^18",
     "react-dom": "^18"
   },
