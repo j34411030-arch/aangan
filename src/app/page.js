@@ -1,5 +1,8 @@
 import Link from 'next/link';
-import { MapPin, HomeIcon, Car, Coffee } from 'lucide-react';
+import { MapPin, Home, Car, Coffee } from 'lucide-react';
+
+// ADD THIS LINE: Tells Next.js to skip static generation and render on the server
+export const dynamic = 'force-dynamic'; 
 
 export default function Home() {
   return (
