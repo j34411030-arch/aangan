@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { getAuth } from '@clerk/nextjs/server';
+import { auth } from '@clerk/nextjs/server';
 
 export async function GET() {
   try {
@@ -17,7 +17,8 @@ export async function GET() {
 
 export async function POST(request) {
   try {
-    const { userId } = getAuth(request);
+    // Clerk v5 syntax
+    const { userId } = auth();
     if (!userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const body = await request.json();
