@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { MapPin, Home, Car, Coffee } from 'lucide-react';
+import { MapPin, HomeIcon, Car, Coffee } from 'lucide-react';
 
 export default function Home() {
   return (
