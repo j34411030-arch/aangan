@@ -19,7 +19,11 @@ model User {
   bookings    Booking[]
 }
 
-enum Role { USER ADMIN HOST }
+enum Role {
+  USER
+  ADMIN
+  HOST
+}
 
 model Homestay {
   id          String   @id @default(cuid())
