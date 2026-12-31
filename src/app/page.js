@@ -1,8 +1,9 @@
 import Link from 'next/link';
-import { MapPin, Home, Car, Coffee } from 'lucide-react';
+// FIX: Renamed the lucide-react icon from `Home` to `HomeIcon` to avoid collision
+import { MapPin, HomeIcon, Car, Coffee } from 'lucide-react';
 
-// ADD THIS LINE: Tells Next.js to skip static generation and render on the server
-export const dynamic = 'force-dynamic'; 
+// Tells Next.js to skip static generation and render on the server
+export const dynamic = 'force-dynamic';
 
 export default function Home() {
   return (
@@ -16,7 +17,7 @@ export default function Home() {
       </section>
 
       <section className="py-12 px-6 max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6">
-        <CategoryCard icon={<Home />} title="Homestays" desc="Stay with local families" />
+        <CategoryCard icon={<HomeIcon />} title="Homestays" desc="Stay with local families" />
         <CategoryCard icon={<Car />} title="Car & Driver" desc="Find a ride for your trip" />
         <CategoryCard icon={<MapPin />} title="Offbeat Places" desc="Sunrise points & trails" />
         <CategoryCard icon={<Coffee />} title="Cafes" desc="Eat and drink local" />
