@@ -1,0 +1,90 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  clerkId   String   @unique
+  email     String   @unique
+  role      Role     @default(USER)
+  createdAt DateTime @default(now())
+  homestays   Homestay[]
+  drivers     Driver[]
+  tourGuides  TourGuide[]
+  cafes       Cafe[]
+  bookings    Booking[]
+}
+
+enum Role { USER ADMIN HOST }
+
+model Homestay {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  location    String
+  pricePerNight Int
+  capacity    Int
+  amenities   String[]
+  images      String[]
+  hostId      String
+  host        User     @relation(fields: [hostId], references: [id])
+  isActive    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  bookings    Booking[]
+}
+
+model Driver {
+  id          String   @id @default(cuid())
+  name        String
+  vehicleType String
+  seats       Int
+  pricePerDay Int
+  location    String
+  image       String
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  isActive    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}
+
+model TourGuide {
+  id          String   @id @default(cuid())
+  name        String
+  type        String
+  location    String
+  pricePerDay Int
+  image       String
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  isActive    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}
+
+model Cafe {
+  id        String   @id @default(cuid())
+  name      String
+  category  String   @default("Food")
+  location  String
+  image     String
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  isActive  Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Booking {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  homestayId  String?
+  homestay    Homestay? @relation(fields: [homestayId], references: [id])
+  startDate   DateTime
+  endDate     DateTime
+  status      String   @default("PENDING")
+  totalPrice  Int
+  createdAt   DateTime @default(now())
+}
